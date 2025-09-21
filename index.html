@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>ルーレット</title>
+  <style>
+    body {
+      background: #111;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: white;
+      font-family: "Yu Gothic", sans-serif;
+    }
+    .roulette-container {
+      text-align: center;
+    }
+    canvas {
+      border: 6px solid gold;
+      border-radius: 50%;
+      box-shadow: 0 0 20px rgba(255,215,0,0.8);
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      font-size: 18px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, gold, orange);
+      color: #111;
+      cursor: pointer;
+      font-weight: bold;
+      box-shadow: 0 0 10px rgba(255,215,0,0.6);
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <div class="roulette-container">
+    <canvas id="wheel" width="400" height="400"></canvas>
+    <br>
+    <button id="spin">回す</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("wheel");
+    const ctx = canvas.getContext("2d");
+    const segments = [
+      { text: "イクイクサークル\n錦糸町", color: "purple" },
+      { text: "びくびくサークル\n五反田", color: "skyblue" },
+      { text: "ナメすぎサークル\n立川", color: "pink" },
+      { text: "やりすぎサークル\n新大久保", color: "black" }
+    ];
+
+    // ルーレット描画
+    function drawWheel() {
+      const center = canvas.width / 2;
+      const radius = center - 10;
+      const angle = 2 * Math.PI / segments.length;
+
+      for (let i = 0; i < segments.length; i++) {
+        ctx.beginPath();
+        ctx.moveTo(center, center);
+        ctx.fillStyle = segments[i].color;
+        ctx.arc(center, center, radius, i * angle, (i + 1) * angle);
+        ctx.fill();
+
+        // テキスト描画（改行対応）
+        ctx.save();
+        ctx.translate(center, center);
+        ctx.rotate(i * angle + angle / 2);
+        ctx.textAlign = "right";
+        ctx.fillStyle = "white";
+        ctx.font = "bold 16px Yu Gothic";
+
+        const lines = segments[i].text.split("\n");
+        for (let j = 0; j < lines.length; j++) {
+          ctx.fillText(lines[j], radius - 10, j * 18 - (lines.length - 1) * 9);
+        }
+        ctx.restore();
+      }
+    }
+
+    drawWheel();
+
+    let spinCount = 0;
+    const spinBtn = document.getElementById("spin");
+    const resultEl = document.getElementById("result");
+
+    spinBtn.addEventListener("click", () => {
+      spinCount++;
+      if (spinCount > 4) spinCount = 1; // 5回目以降はまた1回目に戻す
+
+      const targetIndex = spinCount - 1;
+      const anglePerSegment = 360 / segments.length;
+
+      // 回数ごとのスピード設定
+      const speedSettings = {
+        1: { rotations: 5, duration: 4 },
+        2: { rotations: 8, duration: 3 },
+        3: { rotations: 10, duration: 2.5 },
+        4: { rotations: 12, duration: 2 }
+      };
+
+      const { rotations, duration } = speedSettings[spinCount];
+      const stopAngle = 360 * rotations + (targetIndex * anglePerSegment + anglePerSegment / 2);
+
+      canvas.style.transition = `transform ${duration}s cubic-bezier(.17,.67,.83,.67)`;
+      canvas.style.transform = `rotate(${stopAngle}deg)`;
+
+      setTimeout(() => {
+        resultEl.textContent = "結果: " + segments[targetIndex].text.replace("\n", " ");
+        resultEl.style.color = segments[targetIndex].color;
+      }, duration * 1000);
+    });
+  </script>
+</body>
+</html>
